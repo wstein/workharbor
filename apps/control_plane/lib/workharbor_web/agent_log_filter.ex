@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: EUPL-1.2
 
 defmodule WorkHarborWeb.AgentLogFilter do
-  @moduledoc "Rebuild only agent OTP crash reports before any logger handler receives raw data."
+  @moduledoc "Redact agent transport failures before any logger handler receives raw data."
   @id :workharbor_agent_transport
   def install do
     expected = {&__MODULE__.filter/2, []}
@@ -30,16 +30,30 @@ defmodule WorkHarborWeb.AgentLogFilter do
 
   def filter(%{msg: {:report, report}, meta: meta}, _) when is_map(report) and is_map(meta) do
     if agent_report?(report, meta) do
-      safe = %{domain: [:workharbor, :agent_transport]}
-      safe = if is_pid(meta[:pid]), do: Map.put(safe, :pid, meta[:pid]), else: safe
-      safe = if is_integer(meta[:time]), do: Map.put(safe, :time, meta[:time]), else: safe
-      %{level: :error, msg: {:string, "WorkHarbor agent transport refused"}, meta: safe}
+      redact(meta)
     else
       :ignore
     end
   end
 
+  def filter(
+        %{
+          level: :error,
+          msg: {:string, _},
+          meta: %{domain: [:elixir, :bandit], websock: WorkHarborWeb.AgentSocket} = meta
+        },
+        _
+      ),
+      do: redact(meta)
+
   def filter(_, _), do: :ignore
+
+  defp redact(meta) do
+    safe = %{domain: [:workharbor, :agent_transport]}
+    safe = if is_pid(meta[:pid]), do: Map.put(safe, :pid, meta[:pid]), else: safe
+    safe = if is_integer(meta[:time]), do: Map.put(safe, :time, meta[:time]), else: safe
+    %{level: :error, msg: {:string, "WorkHarbor agent transport refused"}, meta: safe}
+  end
 
   defp agent_report?(%{label: label} = report, meta)
        when label in [{:gen_server, :terminate}, {:proc_lib, :crash}],
