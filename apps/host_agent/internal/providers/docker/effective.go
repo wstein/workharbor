@@ -76,11 +76,20 @@ func ValidateEffective(result, source map[string]any, metadata []map[string]any,
 		return fail("unsupported_configuration")
 	}
 	diagnostics, ok := result["ociAuthDiagnostics"].(map[string]any)
-	if !ok || !exactKeys(diagnostics, []string{"authLookupWouldBeBlocked", "authServerRedirect", "registryRedirectWouldPreventCredentialForwarding"}) {
+	flags := []string{"authLookupWouldBeBlocked", "authServerRedirect", "registryRedirectWouldPreventCredentialForwarding"}
+	details := []string{"authLookupBlockedKinds", "authLookupBlockedReasons"}
+	if !ok || !exactKeys(diagnostics, append(flags, details...)) {
 		return fail("unsupported_configuration")
 	}
-	for _, value := range diagnostics {
-		if value != false {
+	for _, key := range flags {
+		value, ok := diagnostics[key].(bool)
+		if !ok || value {
+			return fail("metadata_unavailable")
+		}
+	}
+	for _, key := range details {
+		values, ok := diagnostics[key].([]any)
+		if !ok || len(values) != 0 {
 			return fail("metadata_unavailable")
 		}
 	}
