@@ -65,6 +65,22 @@ defmodule WorkHarborWeb.AgentLogFilterTest do
            }
   end
 
+  test "Bandit WebSocket protocol errors redact agent logs before reaching handlers" do
+    event = %{
+      level: :error,
+      msg: {:string, "SECRET_SENTINEL"},
+      meta: %{domain: [:elixir, :bandit], websock: AgentSocket, crash_reason: "SECRET_SENTINEL"}
+    }
+
+    assert AgentLogFilter.filter(event, []) == %{
+             level: :error,
+             msg: {:string, "WorkHarbor agent transport refused"},
+             meta: %{domain: [:workharbor, :agent_transport]}
+           }
+
+    assert AgentLogFilter.filter(put_in(event.meta.websock, OtherSocket), []) == :ignore
+  end
+
   test "filter is total and leaves unrelated events unchanged" do
     for event <- [
           nil,
