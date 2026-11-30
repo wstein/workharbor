@@ -140,6 +140,15 @@ func TestPinnedOfficialCLIReadConfigurationPreservesSourceAndMetadata(t *testing
 		t.Fatal("hook source lost")
 	}
 	for _, mutate := range []func(map[string]any){
+		func(m map[string]any) {
+			m["ociAuthDiagnostics"].(map[string]any)["authLookupBlockedKinds"] = []any{"CANARY"}
+		},
+		func(m map[string]any) {
+			m["ociAuthDiagnostics"].(map[string]any)["authLookupBlockedReasons"] = nil
+		},
+		func(m map[string]any) {
+			m["ociAuthDiagnostics"].(map[string]any)["unknown"] = false
+		},
 		func(m map[string]any) { delete(m["configuration"].(map[string]any), "image") },
 		func(m map[string]any) {
 			m["mergedConfiguration"].(map[string]any)["remoteEnv"] = map[string]any{"A": "hostsecret"}
