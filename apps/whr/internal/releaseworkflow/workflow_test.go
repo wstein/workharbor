@@ -409,7 +409,7 @@ func stepsOf(job string) []step {
 // allowedActions is every action the workflow may use, with its exact pin.
 var allowedActions = map[string]bool{
 	"actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1":                true,
-	"actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0":                true,
+	"actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0":                true,
 	"actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2":         true,
 	"actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2":       true,
 	"actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2": true,
@@ -514,7 +514,7 @@ func TestWeakeningTheWorkflowIsCaught(t *testing.T) {
 		{"swallowed failure with colon", smokeRun, smokeRun + " || :", "|| true"},
 		{"failure disarmed with echo", smokeRun, smokeRun + ` || echo ignored`, "exit 0, set +e"},
 		{"strict mode off", "set -euo pipefail\n          test \"$(git rev-parse HEAD)\" = \"$COMMIT\"", "set +e\n          test \"$(git rev-parse HEAD)\" = \"$COMMIT\"", "set -euo pipefail"},
-		{"unlisted action", "actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0", "actions/setup-go@0000000000000000000000000000000000000000 # v7.0.0", "allowed list"},
+		{"unlisted action", "actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0", "actions/setup-go@0000000000000000000000000000000000000000 # v7.1.0", "allowed list"},
 		{"action pinned to a branch", checkout, "actions/checkout@main", "mutable ref"},
 		{"action pinned to a tag", checkout, "actions/checkout@v4", "mutable ref"},
 		{"package installation", strict, "          set -euo pipefail\n          sudo apt-get install -y qemu-user\n          test \"$(git rev-parse HEAD)\" = \"$COMMIT\"", "apt-get"},
