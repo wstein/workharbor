@@ -233,7 +233,7 @@ implementation tests then exercise it rather than circularly preceding all code.
 
 ## Tool, endpoint, argv and output contract
 
-Use official Dev Container CLI 0.90.0, trusted installed Node/Docker/Git/shell tools;
+Use official Dev Container CLI 0.91.0, trusted installed Node/Docker/Git/shell tools;
 record actual absolute paths, versions and content digests, recheck before launch.
 Retain existing Git >= 2.39.5 baseline; do not invent Node 26-only, Docker 27-only or
 API 1.46 safety gates. Test actual official-CLI/runtime capability and report exact

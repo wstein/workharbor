@@ -168,7 +168,7 @@ is mandatory rather than an assumed label guarantee.
 
 Exact candidate pins and integrity records are in
 [tool-pins.json](../../../apps/host_agent/internal/providers/docker/tool-pins.json).
-The host companion package lock pins CLI0.90.0 and jsonc-parser3.3.1. The CLI npm
+The host companion package lock pins CLI0.91.0 and jsonc-parser3.3.1. The CLI npm
 artifact is bundled with no runtime npm dependencies. Dockerfile parser is
 Moby/BuildKit v0.34.0 (Apache-2.0), selected maintained release with Go1.26.8 minimum,
 compatible with pinned Go1.27.2; its dependency graph is locked in go.mod/go.sum.
