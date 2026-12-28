@@ -8,9 +8,9 @@
     "checksums_url": "https://nodejs.org/dist/v26.11.1/SHASUMS256.txt"
   },
   "devcontainer_cli": {
-    "version": "0.91.0",
-    "integrity": "sha512-KrrvqwpODvEakJhoXweaAkoMG3+NZilboT4e4SQTf6dxVXLeiyLDKupnEtUMaVe1FJXHO4Yme7TTjqxskSOucg==",
-    "url": "https://registry.npmjs.org/@devcontainers/cli/-/cli-0.91.0.tgz"
+    "version": "0.92.0",
+    "integrity": "sha512-rk3jJsealrtyrS7gl3tRFamgWHY9NHGxBcrHbszrJtJuT0rpXPaM+/Ko9fc1uJAv+yhq/BODW/OZupCJd7+pCA==",
+    "url": "https://registry.npmjs.org/@devcontainers/cli/-/cli-0.92.0.tgz"
   },
   "jsonc_parser": {
     "version": "3.3.1",

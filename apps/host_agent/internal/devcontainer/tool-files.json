@@ -3,8 +3,8 @@
   "provenance": "npm ci --ignore-scripts from committed integrity lock; original package bytes",
   "files": {
     "@devcontainers/cli/devcontainer.js": "e6df20af860208e00365d7b73f64d3940bad087ea8049de12223d1e7376522e3",
-    "@devcontainers/cli/dist/spec-node/devContainersSpecCLI.js": "59da092b879d439c30daf83852658e0b71dbd2114ea2e5480b6c46d2077e51ea",
-    "@devcontainers/cli/package.json": "aefc2282f735bd98cb500fcee754bea86c0529b6f5f2a2740a4a4b68e52f6671",
+    "@devcontainers/cli/dist/spec-node/devContainersSpecCLI.js": "6f7fff374c23c2fbcfec6524c0195e0d16ae24017097c14c2393490669bf5dc0",
+    "@devcontainers/cli/package.json": "78020e1c8821def5c17c50445bcaad21d9b7776f34f540a5851a22a9a8e15085",
     "jsonc-parser/lib/umd/impl/edit.js": "9ecd115039cf7a478f223e4a9649170c7f5e8fd8016df1b267723b57553f9483",
     "jsonc-parser/lib/umd/impl/format.js": "f9e468e436bf1014a4395b1ac70374edb918739ba90b19e6e6a22ca0214564a9",
     "jsonc-parser/lib/umd/impl/parser.js": "a35db1bfb9631dcba643fa42972e9ebe2a318b4de3cac239d29081577a43d688",

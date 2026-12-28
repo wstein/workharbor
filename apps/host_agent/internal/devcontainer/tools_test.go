@@ -3,6 +3,7 @@ package devcontainer
 
 import (
 	"context"
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -27,6 +28,36 @@ func TestExactCompanionIntegrityAndCLIVersion(t *testing.T) {
 		t.Fatal(e)
 	}
 }
+func TestCLIPinMatchesInstallationLock(t *testing.T) {
+	read := func(path string, into any) {
+		t.Helper()
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := json.Unmarshal(raw, into); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var pins struct {
+		CLI map[string]string `json:"devcontainer_cli"`
+	}
+	var lock struct {
+		Packages map[string]json.RawMessage `json:"packages"`
+	}
+	read("../providers/docker/tool-pins.json", &pins)
+	read("../../tools/devcontainer/package-lock.json", &lock)
+	var cli struct{ Version, Resolved, Integrity string }
+	if err := json.Unmarshal(lock.Packages["node_modules/@devcontainers/cli"], &cli); err != nil {
+		t.Fatal(err)
+	}
+	for field, want := range map[string]string{"version": cli.Version, "url": cli.Resolved, "integrity": cli.Integrity} {
+		if want == "" || pins.CLI[field] != want {
+			t.Errorf("CLI %s does not match package-lock.json", field)
+		}
+	}
+}
+
 func TestCompanionHashTamperAndSymlinkRefuseBeforeExecution(t *testing.T) {
 	original := installed(t)
 	for _, symlink := range []bool{false, true} {
