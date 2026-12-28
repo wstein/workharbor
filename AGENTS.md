@@ -43,7 +43,9 @@ Source: `.github/workflows/check.yml` (workflow `repository-checks`), read on 20
   `make check-apps` (focused application checks), `make check-raw`, `python3 -m unittest discover -s tests`.
 - Heavy, on every pull request that is not docs-only (changes to README, AGENTS, WORKFLOW and `.specify` count as not
   docs-only, see `scripts/ci_changes.py`, so a change to this file runs the heavy jobs): job `bootstrap` (`make check`, about 17 min, limit 35 min) and the macOS
-  jobs `macos-pty`, `macos-hostsetup`, `macos-dotfiles` (10 min limit each). `make check` stays the required check
+  jobs `macos-pty`, `macos-hostsetup`, `macos-dotfiles` (10 min limit each). On full runs, `check` reports macOS
+  failures and cancellations without blocking the pull request. A missing or skipped macOS job still blocks `check`.
+  `make check` stays the required check
   before handoff.
 - Deviation from the global rule (heavy checks only at the stack tip via label `ci-full`): today the workflows do not
   evaluate `ci-full`. The heavy jobs run on every non-docs pull request, drafts included, and there is no separate E2E job.
