@@ -3,7 +3,7 @@ module github.com/wstein/workharbor-nxt/apps/host_agent
 go 1.27.2
 
 require (
-	github.com/coder/websocket v1.8.16
+	github.com/coder/websocket v1.8.17
 	github.com/moby/buildkit v0.35.2
 	github.com/moby/docker-image-spec v1.3.1
 	github.com/tonistiigi/go-csvvalue v0.0.0-20240814133006-030d3b2625d0
