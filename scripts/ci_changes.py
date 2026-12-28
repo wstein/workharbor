@@ -73,7 +73,7 @@ FULL_JOBS = ('bootstrap', *MACOS_JOBS)
 
 
 def gate(needs):
-    """Check the workflow results, allowing macOS failures and cancellations on full runs.
+    """Check the workflow results, allowing failed, canceled and abandoned macOS jobs on full runs.
 
     needs is the workflow's toJSON(needs). Failed detection leaves docs_only unset, so
     a missing or unexpected result never passes.
@@ -89,7 +89,7 @@ def gate(needs):
                     and all(needs[name]['result'] == 'skipped' for name in FULL_JOBS))
         return (needs['docs']['result'] == 'skipped'
                 and needs['bootstrap']['result'] == 'success'
-                and all(needs[name]['result'] in ('success', 'failure', 'cancelled') for name in MACOS_JOBS))
+                and all(needs[name]['result'] in ('success', 'failure', 'cancelled', 'abandoned') for name in MACOS_JOBS))
     except (KeyError, TypeError):
         return False
 

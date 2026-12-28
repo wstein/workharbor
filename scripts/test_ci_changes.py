@@ -86,20 +86,20 @@ FULL = dict(bootstrap='success', macos_pty='success', macos_hostsetup='success',
 class GateTests(unittest.TestCase):
     def test_full_run_requires_bootstrap_and_no_docs_job(self):
         self.assertTrue(changes.gate(needs(**FULL)))
-        for result in ('failure', 'cancelled', 'skipped'):
+        for result in ('failure', 'cancelled', 'abandoned', 'skipped'):
             self.assertFalse(changes.gate(needs(**dict(FULL, bootstrap=result))))
         self.assertFalse(changes.gate(needs(docs='success', **FULL)))
 
-    def test_full_run_reports_macos_failures_and_cancellations_without_blocking(self):
+    def test_full_run_reports_nonblocking_macos_results(self):
         for name in ('macos_pty', 'macos_hostsetup', 'macos_dotfiles'):
-            for result in ('failure', 'cancelled'):
+            for result in ('failure', 'cancelled', 'abandoned'):
                 with self.subTest(name=name, result=result):
                     context = needs(**dict(FULL, **{name: result}))
                     output = io.StringIO()
                     with redirect_stdout(output):
                         status = changes.main(['--gate'], env={'NEEDS': json.dumps(context)})
                     self.assertEqual(0, status)
-                    self.assertIn(name.replace('_', '-') + ': ' + result, output.getvalue())
+                    self.assertIn(f"{name.replace('_', '-')}: {result} (non-blocking)", output.getvalue())
                     context['bootstrap']['result'] = 'failure'
                     self.assertFalse(changes.gate(context))
 
@@ -108,12 +108,14 @@ class GateTests(unittest.TestCase):
             context = needs(**FULL)
             del context[name]
             self.assertFalse(changes.gate(context))
-        for result in ('skipped', 'unknown', None):
-            self.assertFalse(changes.gate(needs(**dict(FULL, macos_pty=result))))
+        for name in ('macos_pty', 'macos_hostsetup', 'macos_dotfiles'):
+            for result in ('skipped', 'unknown', None):
+                with self.subTest(name=name, result=result):
+                    self.assertFalse(changes.gate(needs(**dict(FULL, **{name: result}))))
 
     def test_docs_only_run_needs_the_docs_job_and_skips_the_rest(self):
         self.assertTrue(changes.gate(needs(docs_only='true', docs='success')))
-        for result in ('failure', 'cancelled', 'skipped'):
+        for result in ('failure', 'cancelled', 'abandoned', 'skipped'):
             self.assertFalse(changes.gate(needs(docs_only='true', docs=result)))
         self.assertFalse(changes.gate(needs(docs_only='true', docs='success', bootstrap='success')))
         self.assertFalse(changes.gate(needs(docs_only='true', docs='success', macos_pty='success')))
@@ -122,6 +124,7 @@ class GateTests(unittest.TestCase):
         self.assertFalse(changes.gate(needs('failure', '', **FULL)))
         self.assertFalse(changes.gate(needs('failure', 'true', docs='success')))
         self.assertFalse(changes.gate(needs('cancelled', '', docs='success')))
+        self.assertFalse(changes.gate(needs('abandoned', 'false', **FULL)))
 
     def test_unexpected_values_fail(self):
         self.assertFalse(changes.gate(needs(docs_only='yes', docs='success')))
