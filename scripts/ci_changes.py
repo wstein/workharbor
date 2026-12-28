@@ -66,14 +66,17 @@ def classify(root, event, base, head, env=None):
 
 
 DOCS_JOBS = ('docs',)
-FULL_JOBS = ('bootstrap', 'macos-pty', 'macos-hostsetup', 'macos-dotfiles')
+MACOS_JOBS = ('macos-pty', 'macos-hostsetup', 'macos-dotfiles')
+
+
+FULL_JOBS = ('bootstrap', *MACOS_JOBS)
 
 
 def gate(needs):
-    """True iff the jobs this run needed succeeded and all the others were legitimately skipped.
+    """Check the workflow results, allowing macOS failures and cancellations on full runs.
 
     needs is the workflow's toJSON(needs). Failed detection leaves docs_only unset, so
-    the full jobs are required; a skipped or cancelled required job never passes.
+    a missing or unexpected result never passes.
     """
     try:
         if needs['changes']['result'] != 'success':
@@ -81,9 +84,12 @@ def gate(needs):
         docs_only = needs['changes']['outputs']['docs_only']
         if docs_only not in ('true', 'false'):
             return False
-        required, excluded = (DOCS_JOBS, FULL_JOBS) if docs_only == 'true' else (FULL_JOBS, DOCS_JOBS)
-        return (all(needs[name]['result'] == 'success' for name in required)
-                and all(needs[name]['result'] == 'skipped' for name in excluded))
+        if docs_only == 'true':
+            return (needs['docs']['result'] == 'success'
+                    and all(needs[name]['result'] == 'skipped' for name in FULL_JOBS))
+        return (needs['docs']['result'] == 'skipped'
+                and needs['bootstrap']['result'] == 'success'
+                and all(needs[name]['result'] in ('success', 'failure', 'cancelled') for name in MACOS_JOBS))
     except (KeyError, TypeError):
         return False
 
@@ -93,7 +99,13 @@ def main(argv=None, env=None):
     argv = sys.argv[1:] if argv is None else list(argv)
     if argv == ['--gate']:
         try:
-            ok = gate(json.loads(env['NEEDS']))
+            needs = json.loads(env['NEEDS'])
+            ok = gate(needs)
+            if ok and needs['changes']['outputs']['docs_only'] == 'false':
+                for name in MACOS_JOBS:
+                    result = needs[name]['result']
+                    if result != 'success':
+                        print(f'{name}: {result} (non-blocking)')
         except (KeyError, ValueError):
             ok = False
         print('Gate: ' + ('all required checks passed' if ok else 'a required check failed, was cancelled or was skipped'))

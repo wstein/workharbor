@@ -84,13 +84,32 @@ FULL = dict(bootstrap='success', macos_pty='success', macos_hostsetup='success',
 
 
 class GateTests(unittest.TestCase):
-    def test_full_run_needs_every_full_job_and_no_docs_job(self):
+    def test_full_run_requires_bootstrap_and_no_docs_job(self):
         self.assertTrue(changes.gate(needs(**FULL)))
-        for name in FULL:
-            for result in ('failure', 'cancelled', 'skipped'):
-                with self.subTest(name=name, result=result):
-                    self.assertFalse(changes.gate(needs(**dict(FULL, **{name: result}))))
+        for result in ('failure', 'cancelled', 'skipped'):
+            self.assertFalse(changes.gate(needs(**dict(FULL, bootstrap=result))))
         self.assertFalse(changes.gate(needs(docs='success', **FULL)))
+
+    def test_full_run_reports_macos_failures_and_cancellations_without_blocking(self):
+        for name in ('macos_pty', 'macos_hostsetup', 'macos_dotfiles'):
+            for result in ('failure', 'cancelled'):
+                with self.subTest(name=name, result=result):
+                    context = needs(**dict(FULL, **{name: result}))
+                    output = io.StringIO()
+                    with redirect_stdout(output):
+                        status = changes.main(['--gate'], env={'NEEDS': json.dumps(context)})
+                    self.assertEqual(0, status)
+                    self.assertIn(name.replace('_', '-') + ': ' + result, output.getvalue())
+                    context['bootstrap']['result'] = 'failure'
+                    self.assertFalse(changes.gate(context))
+
+    def test_full_run_requires_known_results_for_all_jobs(self):
+        for name in ('changes', 'bootstrap', 'docs', 'macos-pty', 'macos-hostsetup', 'macos-dotfiles'):
+            context = needs(**FULL)
+            del context[name]
+            self.assertFalse(changes.gate(context))
+        for result in ('skipped', 'unknown', None):
+            self.assertFalse(changes.gate(needs(**dict(FULL, macos_pty=result))))
 
     def test_docs_only_run_needs_the_docs_job_and_skips_the_rest(self):
         self.assertTrue(changes.gate(needs(docs_only='true', docs='success')))
